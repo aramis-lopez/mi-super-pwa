@@ -1,0 +1,68 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "🛒 Mi Súper",
+      "size": "Medium",
+      "weight": "Bolder"
+    },
+    {
+      "type": "TextBlock",
+      "text": "${progreso}",
+      "isSubtle": true,
+      "spacing": "None",
+      "wrap": true
+    },
+    {
+      "type": "Container",
+      "$when": "${hayPendientes}",
+      "spacing": "Medium",
+      "items": [
+        {
+          "type": "ColumnSet",
+          "$data": "${pendientes}",
+          "spacing": "Small",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "auto",
+              "items": [{ "type": "TextBlock", "text": "☐" }]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [{ "type": "TextBlock", "text": "${nombre}", "wrap": true }]
+            },
+            {
+              "type": "Column",
+              "width": "auto",
+              "items": [{ "type": "TextBlock", "text": "${cantidad}", "isSubtle": true }]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "$when": "${hayExtra}",
+      "text": "${extra}",
+      "isSubtle": true,
+      "size": "Small",
+      "spacing": "Small"
+    },
+    {
+      "type": "TextBlock",
+      "$when": "${vacio}",
+      "text": "${mensajeVacio}",
+      "wrap": true,
+      "spacing": "Medium"
+    }
+  ],
+  "actions": [
+    { "type": "Action.Execute", "title": "Abrir lista", "verb": "abrir" },
+    { "type": "Action.Execute", "title": "Agregar", "verb": "agregar" }
+  ]
+}

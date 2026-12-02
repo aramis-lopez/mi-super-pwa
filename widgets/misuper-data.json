@@ -1,0 +1,9 @@
+{
+  "progreso": "Tu lista está vacía",
+  "pendientes": [],
+  "hayPendientes": false,
+  "hayExtra": false,
+  "extra": "",
+  "vacio": true,
+  "mensajeVacio": "Toca «Agregar» para escribir tu primer artículo."
+}

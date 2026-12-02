@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mi Súper · Lista de compras</title>
+  <meta name="description" content="Lista de compras rápida que funciona sin conexión. Agrega artículos y táchalos conforme los pones en el carrito.">
+  <meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121614" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mi Súper">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="title-row">
+        <h1>Mi Súper</h1>
+        <span id="offlineBadge" class="badge" hidden>Sin conexión</span>
+        <button id="installBtn" class="chip" type="button" hidden>Instalar</button>
+        <button id="menuBtn" class="icon-btn" type="button" aria-label="Más opciones" aria-haspopup="dialog">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="progress">
+        <div id="progressBar" class="bar" role="progressbar" aria-label="Progreso de la compra" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progressFill"></span></div>
+        <p id="progressText">Tu lista está vacía</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="emptyState" class="empty">
+      <svg width="88" height="88" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 10h8l6 30h30l6-20H17"/><circle cx="24" cy="50" r="4"/><circle cx="46" cy="50" r="4"/>
+      </svg>
+      <p class="empty-title">Tu lista está vacía</p>
+      <p class="empty-sub">Escribe abajo lo que necesitas.<br>Tip: «3 manzanas» agrega 3 de una vez.</p>
+    </div>
+
+    <section id="pendingSection" hidden>
+      <h2><span>Por comprar</span><span id="pendingCount" class="count">0</span></h2>
+      <ul id="pendingList" class="list"></ul>
+    </section>
+
+    <p id="allDone" class="all-done" hidden>¡Todo está en el carrito! Ya puedes pasar a la caja.</p>
+
+    <section id="doneSection" hidden>
+      <h2><span>En el carrito</span><span id="doneCount" class="count">0</span></h2>
+      <ul id="doneList" class="list"></ul>
+    </section>
+  </main>
+
+  <div id="addbar" class="addbar">
+    <div class="wrap addbar-inner">
+      <div id="toast" class="toast" role="status" aria-live="polite">
+        <span id="toastMsg"></span>
+        <button id="toastAction" type="button" hidden></button>
+      </div>
+      <div id="chips" class="chips" aria-label="Sugerencias" hidden></div>
+      <form id="addForm" class="add" autocomplete="off">
+        <label for="itemInput" class="sr-only">Artículo</label>
+        <input id="itemInput" name="item" type="text" placeholder="Agregar artículo…" enterkeyhint="enter" autocapitalize="sentences" maxlength="80">
+        <button type="submit" aria-label="Agregar artículo">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <dialog id="menu" class="sheet" aria-label="Opciones">
+    <div class="sheet-inner">
+      <div class="handle" aria-hidden="true"></div>
+
+      <button class="row" type="button" data-action="uncheck">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
+        <span><strong>Desmarcar todo</strong><small>Reutiliza la misma lista en tu próxima compra</small></span>
+      </button>
+
+      <button class="row" type="button" data-action="clearDone">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+        <span><strong>Quitar lo que ya está en el carrito</strong><small>Deja solo lo pendiente</small></span>
+      </button>
+
+      <button class="row" type="button" data-action="share">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/></svg>
+        <span><strong>Compartir lista</strong><small>Envíala por WhatsApp, mensaje, etc.</small></span>
+      </button>
+
+      <button id="wakeRow" class="row" type="button" data-action="wake" role="switch" aria-checked="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+        <span><strong>Mantener pantalla encendida</strong><small>Útil mientras recorres los pasillos</small></span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+
+      <hr>
+
+      <button class="row danger" type="button" data-action="clearAll">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+        <span><strong>Vaciar lista</strong></span>
+      </button>
+
+      <button class="row danger" type="button" data-action="forget">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2M21 12a9 9 0 1 1-9-9"/></svg>
+        <span><strong>Olvidar sugerencias</strong><small>Borra el historial de artículos frecuentes</small></span>
+      </button>
+
+      <p id="iosHint" class="ios-hint" hidden>Para instalar en iPhone: toca <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>.</p>
+    </div>
+  </dialog>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
